@@ -185,6 +185,13 @@
 <script src="workspace.js"></script>
 <script src="character.js"></script>
 <script src="editor-app.js"></script>
+<!-- In-app walkthroughs. tutorial.js is the overlay/wizard engine and
+     tutorials.js is the course library it reads; loaded after editor-app.js
+     because the courses drive the editor through its published seams, and
+     before DOMContentLoaded so the Help menu is extended before the menubar
+     is built. Leave both out and the editor is unchanged. -->
+<script src="tutorial.js"></script>
+<script src="tutorials.js"></script>
 <!-- Electron desktop integration. A no-op in a browser: it does nothing unless
      window.flashyDesktop exists, which only the Electron preload creates. -->
 <script src="desktop.js"></script>

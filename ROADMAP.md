@@ -709,6 +709,39 @@ Two things to remember when touching menus:
 
 ---
 
+### 🚧 33. The tutorial library
+
+`tutorial.js` is the walkthrough engine — the dimmed overlay, the spotlight,
+the demonstration cursor, guided-mode gating and the progress record — and
+`tutorials.js` is the content it reads. Four courses ship: **Symbols & the
+Library**, **Tweening**, **Advanced tweening** and **Scripting**.
+
+The intent is a walkthrough for every feature worth learning, advanced ones
+included, so the content file is deliberately data: a course is one object
+with a list of steps, each naming what to light up, how to demonstrate it,
+and how to tell whether the user has done it. No engine change should ever be
+needed to add one.
+
+Obvious next courses, roughly in the order a user meets the need:
+
+- Drawing and the shape model — merge vs object drawing, the eraser's real
+  boolean subtraction, Combine, Trace Bitmap
+- Layers, masks and guides, and folders on long timelines
+- Text: static, dynamic and input fields, embedded fonts, the Strings panel
+- Sound: importing, stream vs event sync, envelopes, and Auto Lip Sync
+- Characters and rigs: the biped, the Pose tool, IK with limits and planting,
+  saved poses and Animate Poses
+- Buttons and components, the Behaviors panel
+- Publishing: the exporters, HTML templates, sprite sheets, SWF, size reports
+- Importing Flash: what comes across from a `.swf`/`.fla`, and where the
+  decompiled ActionScript lands
+- Scenes, the Movie Explorer and the debugger on a document with real depth
+
+Each new course should keep the two invariants the specs enforce: it opens its
+own practice document, and `tests/tutorial.spec.js` runs it end to end in watch
+mode and asserts on **what it leaves in the document** — which is what stops a
+course quietly teaching a menu item that has since been renamed.
+
 ---
 
 ## Suggested order from here

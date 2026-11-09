@@ -112,6 +112,8 @@
       "flashy-as3.js",
       "flashy-dict.js",
       "feedback.js",
+      "tutorial.js",
+      "tutorials.js",
       "index.html",
       "examples/**",
       "package.json",
