@@ -79,6 +79,26 @@ export function sampleDoc() {
   };
 }
 
+/**
+ * Every action reachable under a top-level menu, submenus included.
+ *
+ * The menus are a tree — File > Export >, Modify > Timeline > — so a spec
+ * asking "is this command in the Modify menu?" means "anywhere under Modify",
+ * and walking only `menu.items` quietly stops seeing half the editor.
+ */
+export async function menuActions(page, label) {
+  return page.evaluate((want) => {
+    const out = [];
+    const walk = (items) => (items || []).forEach((it) => {
+      if (it.items) return walk(it.items);
+      if (it.action) out.push(it.action);
+    });
+    const m = (window._flashyEditor.menus || []).find((x) => x.label === want);
+    walk(m && m.items);
+    return out;
+  }, label);
+}
+
 /** Load a document object into the open editor. */
 export async function loadDoc(page, doc) {
   await page.evaluate((d) => window._flashyEditor.loadDoc(d), doc);

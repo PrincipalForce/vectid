@@ -199,13 +199,36 @@ body.dock-dragging .dock-zone { outline: 1px dashed #5a5a5a; outline-offset: -2p
   box-shadow: 3px 3px 10px rgba(0,0,0,0.5);
   padding: 3px 0;
 }
+.menu-item.open { background: var(--select); color: #fff; border-radius: 2px 2px 0 0; }
+/* A flyout is positioned `fixed` from script rather than nested in its
+   parent's box: a dropdown that has had to scroll would otherwise clip its
+   own submenus, which is the one place a menu may never hide a command. */
+.menu-dropdown.sub { position: fixed; top: 0; left: 0; }
 .menu-entry {
-  padding: 4px 12px; cursor: pointer;
-  display: flex; justify-content: space-between; align-items: center;
+  padding: 4px 10px 4px 4px; cursor: pointer;
+  display: flex; align-items: center; gap: 12px;
+  position: relative;
 }
-.menu-entry:hover { background: var(--select); color: #fff; }
+/* The tick column is always there, so labels line up whether or not a menu
+   happens to contain a toggle. */
+.menu-check {
+  flex: 0 0 12px; width: 12px; text-align: center;
+  color: var(--text-bright); font-size: 10px; line-height: 1;
+}
+.menu-label { flex: 1 1 auto; white-space: nowrap; }
+.menu-arrow { flex: 0 0 auto; color: var(--text-dim); font-size: 9px; }
+.menu-entry:hover > .menu-arrow,
+.menu-entry.sel > .menu-arrow { color: #fff; }
+.menu-entry:hover, .menu-entry.sel { background: var(--select); color: #fff; }
+/* Greyed, and inert. Flash greyed a command that could not do anything; the
+   alternative is a command that silently does nothing, which reads as a bug
+   in the app rather than as "select something first". */
+.menu-entry.disabled { color: #6A6A6A; cursor: default; }
+.menu-entry.disabled:hover,
+.menu-entry.disabled.sel { background: transparent; color: #6A6A6A; }
+.menu-entry.disabled .menu-shortcut { color: #4E4E4E; }
 .menu-shortcut { color: var(--text-dim); margin-left: 24px; font-size: 10px; }
-.menu-entry:hover .menu-shortcut { color: #bbb; }
+.menu-entry:hover .menu-shortcut, .menu-entry.sel .menu-shortcut { color: #bbb; }
 .menu-sep { height: 1px; background: var(--divider); margin: 3px 8px; }
 
 /* ─── TOOLBAR ─── */

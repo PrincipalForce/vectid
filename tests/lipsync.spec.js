@@ -14,7 +14,7 @@
 // The fixture is synthesised in the page, so there is no binary asset and the
 // spectral content is known exactly.
 import { test, expect } from "@playwright/test";
-import { openEditor } from "./helpers.js";
+import { openEditor, menuActions } from "./helpers.js";
 
 /**
  * Build a WAV from a list of segments, each `{seconds, type}`:
@@ -294,8 +294,7 @@ test("re-running replaces the previous pass instead of stacking onto it", async 
 test("Auto Lip Sync is reachable from the menu and explains itself", async ({ page }) => {
   await openEditor(page);
 
-  const inModify = await page.evaluate(() =>
-    window._flashyEditor.menus.find((m) => m.label === "Modify").items.map((i) => i.action));
+  const inModify = await menuActions(page, "Modify");
   expect(inModify).toContain("lipSync");
 
   // With no sound on the timeline it says what to do rather than failing — and
@@ -667,8 +666,7 @@ test("a set-up symbol drives a lip sync that actually changes the mouth", async 
 test("Set Up Mouth Shapes is on the Modify menu and opens a dialog", async ({ page }) => {
   await openEditor(page);
 
-  const inModify = await page.evaluate(() =>
-    window._flashyEditor.menus.find((m) => m.label === "Modify").items.map((i) => i.action));
+  const inModify = await menuActions(page, "Modify");
   expect(inModify).toContain("mouthSetup");
 
   // With no symbols it explains what to do instead of presenting an empty picker.

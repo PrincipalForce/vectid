@@ -678,6 +678,37 @@ Three places run code the user did not type, and none of them say so:
 It lists a Pen tool that does not exist (`TOOLS` has Paint Bucket and no pen).
 The GIF and frame-script claims are now accurate.
 
+### ✅ 34. The menu bar grew past its own implementation
+
+The menus were a flat list rendered by a forty-line function, and the command
+set reached 171. Measured at 1280×720, the Modify dropdown was **1057px tall**:
+eighteen of its commands sat below the bottom of the screen with no scrolling
+and no submenus, so they could not be reached by menu at all. File lost five
+the same way. The Motion Editor and Character panels had no Window entry
+whatsoever.
+
+Now a tree, grouped as Flash 8 grouped it (`Modify ▸ Shape ▸`,
+`Modify ▸ Timeline ▸`, `File ▸ Export ▸`), with ticks on toggles, greying-out
+for commands that cannot act, keyboard navigation, hover-switching along the
+bar, and flyouts that flip at the screen edge. Modify is 442px.
+
+**The invariant to keep:** *no command is ever off the screen.* A dropdown
+taller than the room below it gets a `max-height` and scrolls; a flyout is
+positioned `fixed` so a scrolled parent cannot clip it. `tests/menus.spec.js`
+checks this at a laptop viewport rather than at the runner's default, which is
+the only reason the original defect was invisible for so long.
+
+Two things to remember when touching menus:
+
+- **`shortcutCommands()` walks the tree.** It feeds both the keyboard bindings
+  and the Shortcuts dialog, so a version that only read the top level would
+  silently unbind every command that lives in a submenu.
+- **Anything that finds a menu item by action must recurse** — `desktop.js`
+  (which re-letters Export's accelerator), `tutorial.js` (which points at menu
+  entries), and the specs, via `menuActions()` in `tests/helpers.js`.
+
+---
+
 ---
 
 ## Suggested order from here

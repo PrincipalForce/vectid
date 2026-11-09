@@ -255,10 +255,25 @@
       return -1;
     };
 
+    /* The menus are a tree: File > Export > holds the exporters, so anything
+       that reaches for an item by action has to look inside submenus too.
+       Insertion still works on the top level, where Save and New live. */
+    var findItem = function (items, action) {
+      for (var i = 0; i < (items || []).length; i++) {
+        var it = items[i];
+        if (it.action === action) return it;
+        if (it.items) {
+          var deep = findItem(it.items, action);
+          if (deep) return deep;
+        }
+      }
+      return null;
+    };
+
     // Ctrl+Shift+S was the label on Export as HTML, and Save As has the stronger
     // claim on it; the export moves to Ctrl+Shift+E, matching the macOS menu.
-    var exportAt = indexOfAction("export");
-    if (exportAt >= 0) file.items[exportAt].shortcut = "Ctrl+Shift+E";
+    var exportItem = findItem(file.items, "export");
+    if (exportItem) exportItem.shortcut = "Ctrl+Shift+E";
 
     var saveAt = indexOfAction("save");
     if (saveAt >= 0) {

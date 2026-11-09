@@ -505,6 +505,25 @@ function svgIcon(content){
 }
 
 // === Menu definitions ===
+/* ------------------------------------------------------------------ *
+ * The menus
+ *
+ * Grouped the way Flash 8 grouped them, because that is the muscle memory
+ * this editor is for: Modify > Shape >, Modify > Timeline >, File > Export >.
+ * It is also the only thing that makes 169 commands fit on a laptop screen —
+ * flat, Modify alone was taller than a 720px display.
+ *
+ * `checked` makes an item a toggle with a tick; `enabled` greys it out when
+ * it cannot do anything. Both are functions because both are questions about
+ * the document as it is when the menu opens.
+ * ------------------------------------------------------------------ */
+
+/** Something is selected on the stage. */
+function haveSel(){return selection.length>0;}
+/** Exactly the commands that need a keyframe under the playhead. */
+function haveKF(){return !!CKF();}
+function haveTween(){var k=(selectedKF&&selectedKF.kf)?selectedKF.kf:CKF();return !!(k&&k.tweenType&&k.tweenType!=="none");}
+
 var menus=[
   {label:"File",items:[
     {label:"New",action:"new",shortcut:"Ctrl+N"},
@@ -513,66 +532,76 @@ var menus=[
     {label:"Open...",action:"open",shortcut:"Ctrl+O"},
     {label:"Open Recent...",action:"openRecent"},
     {label:"Close Document",action:"closeTab",shortcut:"Ctrl+W"},
+    {type:"sep"},
     {label:"Save",action:"save",shortcut:"Ctrl+S"},
     {label:"Save a Copy...",action:"saveCopy"},
-    {type:"sep"},
-    {label:"Export as HTML...",action:"export",shortcut:"Ctrl+Shift+S"},
-    {label:"Export as Animated GIF...",action:"exportAnimGIF"},
-    {label:"Export as Sprite Sheet...",action:"exportGIF"},
-    {label:"Export as Video (WebM/MP4)...",action:"exportMP4"},
-    {label:"Export as SVG...",action:"exportSVG"},
-    {label:"Export Embed Snippet...",action:"exportEmbed"},
-    {label:"Export as JS Module...",action:"exportModule"},
-    {label:"Export as SWF...",action:"exportSWF"},
-    {type:"sep"},
     {label:"Revert",action:"revert"},
+    {type:"sep"},
+    {label:"Import",items:[
+      {label:"Import Image...",action:"importImage"},
+      // No accelerator on Import Sound in practice: Ctrl+R is the browser's
+      // reload, which a page cannot reliably intercept.
+      {label:"Import Sound...",action:"importSound",shortcut:"Ctrl+R"},
+      {label:"Import Video...",action:"importVideo"},
+      {label:"Cue Points...",action:"videoCues"},
+      {type:"sep"},
+      {label:"Import Flash Movie (.swf/.fla)...",action:"importFlash"},
+      {label:"Import XFL Folder...",action:"importXFL"},
+      {type:"sep"},
+      {label:"Shared Library...",action:"sharedLibrary"},
+      {label:"Import from URL...",action:"importURL"}
+    ]},
+    {label:"Export",items:[
+      {label:"Export as HTML...",action:"export",shortcut:"Ctrl+Shift+S"},
+      {label:"Export as Animated GIF...",action:"exportAnimGIF"},
+      {label:"Export as Sprite Sheet...",action:"exportGIF"},
+      {label:"Export as Video (WebM/MP4)...",action:"exportMP4"},
+      {label:"Export as SVG...",action:"exportSVG"},
+      {label:"Export as SWF...",action:"exportSWF"},
+      {type:"sep"},
+      {label:"Export Embed Snippet...",action:"exportEmbed"},
+      {label:"Export as JS Module...",action:"exportModule"}
+    ]},
+    {label:"Publish",items:[
+      {label:"Publish Settings...",action:"publishSettings"},
+      {label:"Publish",action:"publish",shortcut:"Ctrl+F12"},
+      {type:"sep"},
+      {label:"Size Report...",action:"sizeReport"},
+      {label:"HTML Template...",action:"htmlTemplate"}
+    ]},
     {type:"sep"},
     {label:"Document Settings...",action:"docSettings"},
     {label:"ActionScript 3 Document Class...",action:"as3Document"},
     {label:"Runtime Shared Symbols...",action:"runtimeShare"},
     {label:"Bitmap Properties...",action:"bitmapSettings"},
-    {label:"Match Stage Size to Contents",action:"matchStage"},
-    {label:"Publish Settings...",action:"publishSettings"},
-    {label:"Publish",action:"publish",shortcut:"Ctrl+F12"},
-    {label:"Size Report...",action:"sizeReport"},
-    {label:"HTML Template...",action:"htmlTemplate"},
     {label:"Sound Settings...",action:"soundSettings"},
+    {label:"Match Stage Size to Contents",action:"matchStage"},
     {type:"sep"},
-    {label:"Print...",action:"print",shortcut:"Ctrl+P"},
-    {type:"sep"},
-    // No accelerator: Ctrl+R and Ctrl+Shift+R are the browser's reload, which
-    // a page cannot reliably intercept. (The Ctrl+R on Import Sound below has
-    // never actually been bound for the same reason.)
-    {label:"Import Image...",action:"importImage"},
-    {label:"Import Sound...",action:"importSound",shortcut:"Ctrl+R"},
-    {label:"Import Video...",action:"importVideo"},
-    {label:"Cue Points...",action:"videoCues"},
-    {label:"Import Flash Movie (.swf/.fla)...",action:"importFlash"},
-    {label:"Import XFL Folder...",action:"importXFL"},
-    {label:"Shared Library...",action:"sharedLibrary"},
-    {label:"Import from URL...",action:"importURL"}
+    {label:"Print...",action:"print",shortcut:"Ctrl+P"}
   ]},
   {label:"Edit",items:[
-    {label:"Undo",action:"undo",shortcut:"Ctrl+Z"},
-    {label:"Redo",action:"redo",shortcut:"Ctrl+Y"},
+    {label:"Undo",action:"undo",shortcut:"Ctrl+Z",enabled:function(){return undoStack.length>0;}},
+    {label:"Redo",action:"redo",shortcut:"Ctrl+Y",enabled:function(){return redoStack.length>0;}},
     {type:"sep"},
-    {label:"Cut",action:"cut",shortcut:"Ctrl+X"},
-    {label:"Copy",action:"copy",shortcut:"Ctrl+C"},
-    {label:"Paste",action:"paste",shortcut:"Ctrl+V"},
-    {label:"Delete",action:"delete",shortcut:"Delete"},
-    {type:"sep"},
-    {label:"Cut Frames",action:"cutFrames",shortcut:"Ctrl+Alt+X"},
-    {label:"Copy Frames",action:"copyFrames",shortcut:"Ctrl+Alt+C"},
-    {label:"Paste Frames",action:"pasteFrames",shortcut:"Ctrl+Alt+V"},
-    {label:"Reverse Frames",action:"reverseFrames"},
-    {type:"sep"},
-    {label:"Copy Motion",action:"copyMotion"},
-    {label:"Paste Motion",action:"pasteMotion"},
-    {type:"sep"},
+    {label:"Cut",action:"cut",shortcut:"Ctrl+X",enabled:haveSel},
+    {label:"Copy",action:"copy",shortcut:"Ctrl+C",enabled:haveSel},
+    {label:"Paste",action:"paste",shortcut:"Ctrl+V",enabled:function(){return clipboard.length>0;}},
+    {label:"Delete",action:"delete",shortcut:"Delete",enabled:haveSel},
     {label:"Select All",action:"selectAll",shortcut:"Ctrl+A"},
     {type:"sep"},
-    {label:"Find and Replace...",action:"findReplace",shortcut:"Ctrl+F"},
+    {label:"Timeline",items:[
+      {label:"Cut Frames",action:"cutFrames",shortcut:"Ctrl+Alt+X"},
+      {label:"Copy Frames",action:"copyFrames",shortcut:"Ctrl+Alt+C"},
+      {label:"Paste Frames",action:"pasteFrames",shortcut:"Ctrl+Alt+V",
+       enabled:function(){return hasFrameClipboard();}},
+      {type:"sep"},
+      {label:"Reverse Frames",action:"reverseFrames"},
+      {type:"sep"},
+      {label:"Copy Motion",action:"copyMotion",enabled:haveTween},
+      {label:"Paste Motion",action:"pasteMotion",enabled:function(){return hasMotionClipboard();}}
+    ]},
     {type:"sep"},
+    {label:"Find and Replace...",action:"findReplace",shortcut:"Ctrl+F"},
     {label:"Commands...",action:"commands"},
     {type:"sep"},
     {label:"Strings...",action:"strings"},
@@ -587,100 +616,130 @@ var menus=[
     {label:"100%",action:"zoom100",shortcut:"Ctrl+1"},
     {label:"Fit in Window",action:"zoomFit",shortcut:"Ctrl+2"},
     {type:"sep"},
-    {label:"Show Grid",action:"grid",shortcut:"Ctrl+''''"},
-    {label:"Edit Grid...",action:"gridSettings"},
-    {label:"Show Rulers",action:"rulers",shortcut:"Ctrl+Alt+Shift+R"},
-    {label:"Show Guides",action:"guidesShow"},
-    {label:"Clear Guides",action:"guidesClear"},
+    {label:"Grid",items:[
+      {label:"Show Grid",action:"grid",shortcut:"Ctrl+''''",checked:function(){return showGrid;}},
+      {label:"Edit Grid...",action:"gridSettings"}
+    ]},
+    {label:"Guides",items:[
+      {label:"Show Guides",action:"guidesShow",checked:function(){return showGuides;}},
+      {label:"Clear Guides",action:"guidesClear"}
+    ]},
+    {label:"Snapping",items:[
+      {label:"Snap to Grid",action:"snap",checked:function(){return snapGrid;}},
+      {label:"Snap to Objects",action:"snapObjects",checked:function(){return snapObjects;}},
+      {label:"Snap to Guides",action:"snapGuides",checked:function(){return snapGuides;}}
+    ]},
+    {label:"Show Rulers",action:"rulers",shortcut:"Ctrl+Alt+Shift+R",
+     checked:function(){return showRulers;}},
     {type:"sep"},
-    {label:"Snap to Grid",action:"snap"},
-    {label:"Snap to Objects",action:"snapObjects"},
-    {label:"Snap to Guides",action:"snapGuides"},
-    {type:"sep"},
-    {label:"Onion Skin",action:"onionToggle",shortcut:"Alt+O"},
-    {label:"Onion Skin Outlines",action:"onionOutlines",shortcut:"Alt+Shift+O"},
-    {label:"Edit Multiple Frames",action:"editMultiple",shortcut:"Alt+M"},
+    {label:"Onion Skin",action:"onionToggle",shortcut:"Alt+O",checked:function(){return onionOn;}},
+    {label:"Onion Skin Outlines",action:"onionOutlines",shortcut:"Alt+Shift+O",
+     checked:function(){return onionOutlines;}},
+    {label:"Edit Multiple Frames",action:"editMultiple",shortcut:"Alt+M",
+     checked:function(){return editMultiple;}},
     {type:"sep"},
     {label:"Hide Other Layers",action:"hideOthers"},
     {label:"Show All Layers",action:"showAllLayers"}
   ]},
   {label:"Insert",items:[
     {label:"New Symbol...",action:"newSymbol",shortcut:"Ctrl+F8"},
-    {label:"Keyframe",action:"insKF",shortcut:"F6"},
-    {label:"Blank Keyframe",action:"insBlankKF",shortcut:"F7"},
-    {label:"Frame",action:"insFrame",shortcut:"F5"},
     {type:"sep"},
-    {label:"Layer",action:"addLayer"},
-    {label:"Layer Folder",action:"addFolder"},
-    {type:"sep"},
-    {label:"Scene",action:"addSceneAction"},
-    {label:"Duplicate Scene",action:"duplicateScene"},
-    {label:"Rename Scene...",action:"renameScene"},
-    {label:"Delete Scene...",action:"deleteSceneAction"},
-    {label:"Delete Layer",action:"delLayer"},
-    {type:"sep"},
-    {label:"Collapse All Folders",action:"foldersCollapseAll"},
-    {label:"Expand All Folders",action:"foldersExpandAll"}
+    {label:"Timeline",items:[
+      {label:"Keyframe",action:"insKF",shortcut:"F6"},
+      {label:"Blank Keyframe",action:"insBlankKF",shortcut:"F7"},
+      {label:"Frame",action:"insFrame",shortcut:"F5"}
+    ]},
+    {label:"Layer",items:[
+      {label:"Layer",action:"addLayer"},
+      {label:"Layer Folder",action:"addFolder"},
+      {type:"sep"},
+      {label:"Delete Layer",action:"delLayer"},
+      {type:"sep"},
+      {label:"Collapse All Folders",action:"foldersCollapseAll"},
+      {label:"Expand All Folders",action:"foldersExpandAll"}
+    ]},
+    {label:"Scene",items:[
+      {label:"Scene",action:"addSceneAction"},
+      {label:"Duplicate Scene",action:"duplicateScene"},
+      {label:"Rename Scene...",action:"renameScene"},
+      {label:"Delete Scene...",action:"deleteSceneAction"}
+    ]}
   ]},
   {label:"Modify",items:[
-    {label:"Convert to Symbol...",action:"convertSym",shortcut:"F8"},
+    {label:"Convert to Symbol...",action:"convertSym",shortcut:"F8",enabled:haveSel},
     {label:"Convert Frames to Symbol...",action:"framesToSymbol"},
+    {label:"Break Apart",action:"breakApart",shortcut:"Ctrl+B",enabled:haveSel},
     {type:"sep"},
-    {label:"Object Drawing",action:"toggleDrawMode",shortcut:"J"},
+    {label:"Group",action:"group",shortcut:"Ctrl+G",enabled:haveSel},
+    {label:"Ungroup",action:"ungroup",shortcut:"Ctrl+Shift+G",enabled:haveSel},
     {type:"sep"},
-    {label:"Timeline Effects...",action:"timelineEffect"},
+    {label:"Shape",items:[
+      {label:"Smooth",action:"shapeSmooth"},
+      {label:"Straighten",action:"shapeStraighten"},
+      {label:"Optimize...",action:"shapeOptimize"},
+      {type:"sep"},
+      {label:"Convert Lines to Fills",action:"linesToFills"},
+      {label:"Expand Fill...",action:"expandFill"},
+      {label:"Soften Fill Edges...",action:"softenEdges"},
+      {type:"sep"},
+      {label:"Add Shape Hint",action:"addShapeHint",shortcut:"Ctrl+Shift+H"},
+      {label:"Remove All Shape Hints",action:"removeShapeHints"}
+    ]},
+    {label:"Combine Objects",items:[
+      {label:"Union",action:"combineUnion"},
+      {label:"Intersect",action:"combineIntersect"},
+      {label:"Punch",action:"combinePunch"},
+      {label:"Crop",action:"combineCrop"}
+    ]},
+    {label:"Timeline",items:[
+      {label:"Create Motion Tween",action:"motionTween",enabled:haveKF},
+      {label:"Create Shape Tween",action:"shapeTween",enabled:haveKF},
+      {label:"Remove Tween",action:"removeTween",enabled:haveTween},
+      {type:"sep"},
+      {label:"Distribute to Layers",action:"distributeToLayers",shortcut:"Ctrl+Shift+D",enabled:haveSel},
+      {type:"sep"},
+      {label:"Remove Keyframe",action:"removeKF",shortcut:"Shift+F6"},
+      {label:"Remove Frames",action:"removeFrames",shortcut:"Shift+F5"}
+    ]},
+    {label:"Transform",items:[
+      {label:"Flip Horizontal",action:"flipH",enabled:haveSel},
+      {label:"Flip Vertical",action:"flipV",enabled:haveSel},
+      {type:"sep"},
+      {label:"Rotate 90° CW",action:"rot90cw",enabled:haveSel},
+      {label:"Rotate 90° CCW",action:"rot90ccw",enabled:haveSel},
+      {type:"sep"},
+      {label:"Scale and Rotate...",action:"scaleRotate",shortcut:"Ctrl+Alt+S",enabled:haveSel},
+      {label:"Remove Transform",action:"transformReset",shortcut:"Ctrl+Shift+Z",enabled:haveSel}
+    ]},
+    {label:"Arrange",items:[
+      {label:"Bring to Front",action:"bringFront",shortcut:"Ctrl+Shift+Up",enabled:haveSel},
+      {label:"Bring Forward",action:"bringForward",shortcut:"Ctrl+Up",enabled:haveSel},
+      {label:"Send Backward",action:"sendBackward",shortcut:"Ctrl+Down",enabled:haveSel},
+      {label:"Send to Back",action:"sendBack",shortcut:"Ctrl+Shift+Down",enabled:haveSel}
+    ]},
+    {label:"Bitmap",items:[
+      {label:"Trace Bitmap...",action:"traceBitmap"},
+      {label:"Swap Bitmap...",action:"swapBitmap"}
+    ]},
+    {label:"Symbol",items:[
+      {label:"Swap Symbol...",action:"swapSymbol"},
+      {label:"Duplicate Symbol...",action:"duplicateSymbol"},
+      {type:"sep"},
+      {label:"Select Unused Items...",action:"libUnused"}
+    ]},
     {type:"sep"},
+    {label:"Timeline Effects...",action:"timelineEffect",enabled:haveSel},
     {label:"Gradient...",action:"gradientFill"},
     {label:"Embed Font...",action:"embedFont"},
     {label:"Check Spelling...",action:"spellCheck"},
     {type:"sep"},
-    {label:"Group",action:"group",shortcut:"Ctrl+G"},
-    {label:"Ungroup",action:"ungroup",shortcut:"Ctrl+Shift+G"},
-    {label:"Break Apart",action:"breakApart",shortcut:"Ctrl+B"},
-    {type:"sep"},
-    {label:"Bring to Front",action:"bringFront",shortcut:"Ctrl+Shift+Up"},
-    {label:"Bring Forward",action:"bringForward",shortcut:"Ctrl+Up"},
-    {label:"Send Backward",action:"sendBackward",shortcut:"Ctrl+Down"},
-    {label:"Send to Back",action:"sendBack",shortcut:"Ctrl+Shift+Down"},
-    {type:"sep"},
-    {label:"Flip Horizontal",action:"flipH"},
-    {label:"Flip Vertical",action:"flipV"},
-    {label:"Rotate 90° CW",action:"rot90cw"},
-    {label:"Rotate 90° CCW",action:"rot90ccw"},
-    {label:"Scale and Rotate...",action:"scaleRotate",shortcut:"Ctrl+Alt+S"},
-    {label:"Remove Transform",action:"transformReset",shortcut:"Ctrl+Shift+Z"},
-    {type:"sep"},
-    {label:"Distribute to Layers",action:"distributeToLayers",shortcut:"Ctrl+Shift+D"},
-    {type:"sep"},
-    {label:"Create Motion Tween",action:"motionTween"},
-    {label:"Create Shape Tween",action:"shapeTween"},
-    {label:"Remove Tween",action:"removeTween"},
-    {type:"sep"},
-    {label:"Smooth",action:"shapeSmooth"},
-    {label:"Straighten",action:"shapeStraighten"},
-    {label:"Optimize...",action:"shapeOptimize"},
-    {label:"Convert Lines to Fills",action:"linesToFills"},
-    {label:"Add Shape Hint",action:"addShapeHint",shortcut:"Ctrl+Shift+H"},
-    {label:"Remove All Shape Hints",action:"removeShapeHints"},
-    {label:"Expand Fill...",action:"expandFill"},
-    {label:"Soften Fill Edges...",action:"softenEdges"},
-    {type:"sep"},
-    {label:"Combine: Union",action:"combineUnion"},
-    {label:"Combine: Intersect",action:"combineIntersect"},
-    {label:"Combine: Punch",action:"combinePunch"},
-    {label:"Combine: Crop",action:"combineCrop"},
-    {type:"sep"},
-    {label:"Trace Bitmap...",action:"traceBitmap"},
-    {label:"Swap Bitmap...",action:"swapBitmap"},
-    {label:"Swap Symbol...",action:"swapSymbol"},
-    {label:"Duplicate Symbol...",action:"duplicateSymbol"},
-    {label:"Select Unused Items...",action:"libUnused"},
-    {type:"sep"},
     {label:"Set Up Mouth Shapes...",action:"mouthSetup"},
     {label:"Auto Lip Sync...",action:"lipSync"},
     {type:"sep"},
-    {label:"Remove Keyframe",action:"removeKF",shortcut:"Shift+F6"},
-    {label:"Remove Frames",action:"removeFrames",shortcut:"Shift+F5"}
+    /* Flash's Object Drawing button lives in the Options strip as well; it is
+       a mode, so it carries a tick rather than only flipping when clicked. */
+    {label:"Object Drawing",action:"toggleDrawMode",shortcut:"J",
+     checked:function(){return drawMode==="object";}}
   ]},
   {label:"Character",items:[
     {label:"New Biped...",action:"newBiped"},
@@ -699,10 +758,10 @@ var menus=[
     {label:"Stop",action:"stop"},
     {type:"sep"},
     {label:"Test Movie",action:"test",shortcut:"Ctrl+Enter"},
-    {type:"sep"},
-    {label:"Enable Simple Buttons",action:"simpleButtons",shortcut:"Ctrl+Alt+B"},
-    {type:"sep"},
     {label:"Debug Frame Script",action:"debugScript",shortcut:"Ctrl+Shift+Enter"},
+    {type:"sep"},
+    {label:"Enable Simple Buttons",action:"simpleButtons",shortcut:"Ctrl+Alt+B",
+     checked:function(){return simpleButtons;}},
     {type:"sep"},
     {label:"Go to First Frame",action:"gotoFirst",shortcut:"Home"},
     {label:"Go to Last Frame",action:"gotoLast",shortcut:"End"},
@@ -710,38 +769,56 @@ var menus=[
     {label:"Previous Scene",action:"prevScene",shortcut:"Ctrl+PgUp"},
     {label:"Next Scene",action:"nextScene",shortcut:"Ctrl+PgDn"}
   ]},
-  // Window — panel visibility and workspace arrangement. The shortcuts are
-  // Flash's own (F9 Actions, Shift+F9 Color Mixer, Ctrl+L Library,
-  // Ctrl+F3 Properties) because muscle memory is a migration feature.
+  /* Window — panel visibility and workspace arrangement. The shortcuts are
+     Flash's own (F9 Actions, Shift+F9 Color Mixer, Ctrl+L Library,
+     Ctrl+F3 Properties) because muscle memory is a migration feature. The
+     ticks say which panels are open, which is the question the menu is
+     usually being asked. */
   {label:"Window",items:[
-    {label:"Properties",action:"winProps",shortcut:"Ctrl+F3"},
-    {label:"Color Mixer",action:"winColor",shortcut:"Shift+F9"},
-    {label:"Library",action:"winLibrary",shortcut:"Ctrl+L"},
-    {label:"Actions",action:"winActions",shortcut:"F9"},
-    {label:"Align",action:"winAlign",shortcut:"Ctrl+K"},
-    {label:"Info",action:"winInfo",shortcut:"Ctrl+I"},
-    {label:"Transform",action:"winTransform",shortcut:"Ctrl+T"},
-    {label:"Scene",action:"winScene",shortcut:"Shift+F2"},
-    {label:"Output",action:"winOutput",shortcut:"F2"},
-    {label:"History",action:"winHistory",shortcut:"Ctrl+F10"},
-    {label:"Debugger",action:"winDebugger"},
-    {label:"Movie Explorer",action:"winExplorer",shortcut:"Alt+F3"},
-    {label:"Behaviors",action:"winBehaviors",shortcut:"Shift+F3"},
-    {label:"Color Swatches",action:"winSwatches",shortcut:"Ctrl+F9"},
+    {label:"Properties",action:"winProps",shortcut:"Ctrl+F3",checked:panelOpen("props")},
+    {label:"Color Mixer",action:"winColor",shortcut:"Shift+F9",checked:panelOpen("color")},
+    {label:"Library",action:"winLibrary",shortcut:"Ctrl+L",checked:panelOpen("library")},
+    {label:"Actions",action:"winActions",shortcut:"F9",checked:panelOpen("actions")},
+    {type:"sep"},
+    {label:"Align",action:"winAlign",shortcut:"Ctrl+K",checked:panelOpen("align")},
+    {label:"Info",action:"winInfo",shortcut:"Ctrl+I",checked:panelOpen("info")},
+    {label:"Transform",action:"winTransform",shortcut:"Ctrl+T",checked:panelOpen("transform")},
+    {label:"Output",action:"winOutput",shortcut:"F2",checked:panelOpen("output")},
+    {type:"sep"},
+    {label:"Other Panels",items:[
+      {label:"Scene",action:"winScene",shortcut:"Shift+F2",checked:panelOpen("scene")},
+      {label:"History",action:"winHistory",shortcut:"Ctrl+F10",checked:panelOpen("history")},
+      {label:"Motion Editor",action:"winMotion",checked:panelOpen("motion")},
+      {label:"Debugger",action:"winDebugger",checked:panelOpen("debugger")},
+      {label:"Movie Explorer",action:"winExplorer",shortcut:"Alt+F3",checked:panelOpen("explorer")},
+      {label:"Behaviors",action:"winBehaviors",shortcut:"Shift+F3",checked:panelOpen("behaviors")},
+      {label:"Color Swatches",action:"winSwatches",shortcut:"Ctrl+F9",checked:panelOpen("swatches")},
+      {label:"Character",action:"winCharacter",checked:panelOpen("character")},
+      {label:"AI Assistant",action:"winAI",checked:panelOpen("ai")}
+    ]},
     {label:"Components...",action:"components",shortcut:"Ctrl+F7"},
-    {label:"AI Assistant",action:"winAI"},
     {type:"sep"},
-    {label:"Workspace: Animation",action:"wsAnimation"},
-    {label:"Workspace: Drawing",action:"wsDrawing"},
-    {label:"Workspace: Coding",action:"wsCoding"},
-    {type:"sep"},
-    {label:"Reset Panels",action:"wsReset"}
+    {label:"Workspace",items:[
+      {label:"Animation",action:"wsAnimation"},
+      {label:"Drawing",action:"wsDrawing"},
+      {label:"Coding",action:"wsCoding"},
+      {type:"sep"},
+      {label:"Reset Panels",action:"wsReset"}
+    ]}
   ]},
   {label:"Help",items:[
     {label:"Report a Bug...",action:"reportBug"},
     {label:"Request a Feature...",action:"reportFeature"}
   ]}
 ];
+
+/** A tick beside a panel that is open. The workspace owns that fact. */
+function panelOpen(id){
+  return function(){
+    var w=window._flashyWorkspace;
+    return !!(w&&w.isOpen&&w.isOpen(id));
+  };
+}
 
 // === Desktop shell seam ===
 // Everything in this file lives inside an IIFE, so desktop.js cannot reach in
@@ -767,6 +844,29 @@ window._flashyEditor={
   markSaved:function(){markSaved();}
 };
 
+/* ------------------------------------------------------------------ *
+ * The menu bar
+ *
+ * A menu item is one of three things: a command (`action`, or a `handler` for
+ * a module that doAction knows nothing about), a separator, or a SUBMENU —
+ * an item with its own `items`. Submenus are the reason this is a tree and
+ * not a list: there are 169 commands, and a flat Modify menu was 1057px tall,
+ * which on a 720px screen put eighteen of them below the bottom of the screen
+ * with no way to reach them at all.
+ *
+ * Two more things a shipped menu does and this one did not. `checked` makes an
+ * item a toggle and puts a tick beside it, so Snap to Grid says whether snap
+ * is on rather than only flipping it. `enabled` greys a command out when it
+ * cannot do anything — Flash greyed Group with nothing selected, and the
+ * alternative is a command that silently does nothing, which reads as broken.
+ *
+ * Both are read when the menu OPENS, never at build time: they are questions
+ * about the document as it is now.
+ * ------------------------------------------------------------------ */
+
+var menuOpen=null;          // the open top-level .menu-item, or null
+var menuSel=null;           // the keyboard-highlighted .menu-entry, or null
+
 function buildMenuBar(){
   var bar=document.getElementById("menubar");
   if(!bar)return;
@@ -774,40 +874,22 @@ function buildMenuBar(){
   menus.forEach(function(m){
     var mi=document.createElement("div");
     mi.className="menu-item";
+    mi.dataset.menu=m.label;
     var lbl=document.createElement("span");
     lbl.textContent=m.label;
     mi.appendChild(lbl);
-    var dd=document.createElement("div");
-    dd.className="menu-dropdown";
-    m.items.forEach(function(it){
-      if(it.type==="sep"){
-        var sep=document.createElement("div");
-        sep.className="menu-sep";
-        dd.appendChild(sep);
-      }else{
-        var e=document.createElement("div");
-        e.className="menu-entry";
-        var t=document.createElement("span");
-        t.textContent=it.label;
-        e.appendChild(t);
-        if(it.shortcut){
-          var sc=document.createElement("span");
-          sc.className="menu-shortcut";
-          sc.textContent=it.shortcut;
-          e.appendChild(sc);
-        }
-        e.addEventListener("click",function(ev){
-          ev.stopPropagation();closeMenus();doAction(it.action);
-        });
-        dd.appendChild(e);
-      }
-    });
-    mi.appendChild(dd);
+    mi.appendChild(buildDropdown(m.items,0));
     mi.addEventListener("click",function(ev){
       ev.stopPropagation();
-      var open=dd.style.display==="block";
+      if(menuOpen===mi){closeMenus();return;}
       closeMenus();
-      if(!open)dd.style.display="block";
+      openMenu(mi);
+    });
+    /* Once a menu is open, sliding along the bar opens the next one without a
+       second click. Every menu bar since the Macintosh has done this, and its
+       absence is the kind of thing nobody reports and everybody feels. */
+    mi.addEventListener("mouseenter",function(){
+      if(menuOpen&&menuOpen!==mi){closeMenus();openMenu(mi);}
     });
     bar.appendChild(mi);
   });
@@ -823,10 +905,327 @@ function buildMenuBar(){
   });
   bar.appendChild(report);
   document.addEventListener("click",closeMenus);
+  document.addEventListener("keydown",menuKey,true);
 }
+
+function buildDropdown(items,depth){
+  var dd=document.createElement("div");
+  dd.className="menu-dropdown"+(depth?" sub":"");
+  dd.setAttribute("role","menu");
+  (items||[]).forEach(function(it){
+    if(it.type==="sep"){
+      var sep=document.createElement("div");
+      sep.className="menu-sep";
+      dd.appendChild(sep);
+    }else{
+      dd.appendChild(buildMenuEntry(it,depth));
+    }
+  });
+  return dd;
+}
+
+function buildMenuEntry(it,depth){
+  var e=document.createElement("div");
+  e.className="menu-entry";
+  e.setAttribute("role","menuitem");
+  /* The action on the node. desktop.js and the tutorials point at menu
+     entries, and matching on the visible label means a reworded menu silently
+     stops being findable. */
+  if(it.action)e.dataset.action=it.action;
+  if(it.items)e.dataset.submenu=it.label;
+
+  // The tick column is always present, so labels line up whether or not the
+  // menu has any toggles in it.
+  var check=document.createElement("span");
+  check.className="menu-check";
+  e.appendChild(check);
+
+  var t=document.createElement("span");
+  t.className="menu-label";
+  t.textContent=it.label;
+  e.appendChild(t);
+
+  if(it.items){
+    e.classList.add("has-sub");
+    var arrow=document.createElement("span");
+    arrow.className="menu-arrow";
+    arrow.textContent="▸";
+    e.appendChild(arrow);
+    var sub=buildDropdown(it.items,depth+1);
+    e.appendChild(sub);
+    e.addEventListener("mouseenter",function(){openSubmenu(e);});
+    // A click on the parent is a request to see the flyout, not a command.
+    e.addEventListener("click",function(ev){ev.stopPropagation();openSubmenu(e);});
+  }else{
+    if(it.shortcut){
+      var sc=document.createElement("span");
+      sc.className="menu-shortcut";
+      sc.textContent=it.shortcut;
+      e.appendChild(sc);
+    }
+    e.addEventListener("mouseenter",function(){
+      closeSiblingSubs(e);
+      selectEntry(e);
+    });
+    e.addEventListener("click",function(ev){
+      ev.stopPropagation();
+      // A greyed command is inert, and the menu stays open so you can see why.
+      if(e.classList.contains("disabled"))return;
+      closeMenus();
+      /* An entry may carry its own handler instead of an action name. A module
+         loaded alongside the editor (tutorial.js) can then put something in a
+         menu without doAction() having to know it exists — the switch in there
+         is for the editor's own commands. */
+      if(typeof it.handler==="function")it.handler();
+      else doAction(it.action);
+    });
+  }
+  e._menuSpec=it;
+  return e;
+}
+
+/** Ask every item in an open menu what it looks like right now. */
+function refreshMenuState(root){
+  var list=root.querySelectorAll(".menu-entry");
+  for(var i=0;i<list.length;i++){
+    var e=list[i],it=e._menuSpec;
+    if(!it)continue;
+    var ticked=false,on=true;
+    /* A predicate that throws must not take the menu down with it: a menu
+       that will not open is worse than a command that should have been grey. */
+    try{if(it.checked)ticked=!!it.checked();}catch(err){ticked=false;}
+    try{if(it.enabled)on=!!it.enabled();}catch(err){on=true;}
+    e.querySelector(".menu-check").textContent=ticked?"✓":"";
+    if(on)e.classList.remove("disabled");
+    else e.classList.add("disabled");
+    e.setAttribute("aria-disabled",on?"false":"true");
+    if(it.checked)e.setAttribute("aria-checked",ticked?"true":"false");
+  }
+}
+
+function openMenu(mi){
+  menuOpen=mi;
+  mi.classList.add("open");
+  var dd=mi.querySelector(".menu-dropdown");
+  if(!dd)return;
+  refreshMenuState(dd);
+  dd.style.display="block";
+  placeDropdown(dd,mi.getBoundingClientRect(),false);
+}
+
+function openSubmenu(entry){
+  closeSiblingSubs(entry);
+  selectEntry(entry);
+  var sub=entry.querySelector(":scope > .menu-dropdown");
+  if(!sub)return;
+  sub.style.display="block";
+  placeDropdown(sub,entry.getBoundingClientRect(),true);
+}
+
+/** Close any flyout open beside this entry, so only one path is ever lit. */
+function closeSiblingSubs(entry){
+  var parent=entry.parentNode;
+  if(!parent)return;
+  var subs=parent.querySelectorAll(".menu-dropdown.sub");
+  for(var i=0;i<subs.length;i++){
+    if(subs[i].parentNode!==entry)hideDropdown(subs[i]);
+  }
+}
+
+function hideDropdown(dd){
+  // Everything placement set is cleared, or the next open inherits it.
+  dd.style.display="";
+  dd.style.left="";dd.style.top="";dd.style.maxHeight="";dd.style.overflowY="";
+  var subs=dd.querySelectorAll(".menu-dropdown");
+  for(var i=0;i<subs.length;i++)hideDropdown2(subs[i]);
+}
+function hideDropdown2(dd){
+  dd.style.display="";
+  dd.style.left="";dd.style.top="";dd.style.maxHeight="";dd.style.overflowY="";
+}
+
+/**
+ * Put a dropdown where it fits.
+ *
+ * The invariant is the one the old menu broke: **no command is ever off the
+ * screen**. A menu taller than the room below it gets a max-height and
+ * scrolls rather than running past the bottom edge, and a flyout with no room
+ * on the right opens on the left instead.
+ *
+ * Flyouts are positioned `fixed` rather than nested inside their parent's
+ * box: a parent that has had to scroll would otherwise clip its own children.
+ */
+function placeDropdown(dd,anchor,isSub){
+  var pad=4;
+  var vw=window.innerWidth||document.documentElement.clientWidth;
+  var vh=window.innerHeight||document.documentElement.clientHeight;
+  dd.style.maxHeight="";dd.style.overflowY="";
+  if(isSub){
+    dd.style.left="0px";dd.style.top="0px";
+    var w=dd.offsetWidth,h=dd.offsetHeight;
+    var left=anchor.right-2;
+    if(left+w>vw-pad)left=Math.max(pad,anchor.left-w+2);  // flip to the left
+    var top=anchor.top-4;
+    if(h>vh-2*pad){
+      dd.style.maxHeight=(vh-2*pad)+"px";
+      dd.style.overflowY="auto";
+      h=vh-2*pad;
+    }
+    if(top+h>vh-pad)top=Math.max(pad,vh-pad-h);
+    dd.style.left=Math.round(left)+"px";
+    dd.style.top=Math.round(top)+"px";
+    return;
+  }
+  // Top level: it hangs under the bar, so only the height can be a problem.
+  var box=dd.getBoundingClientRect();
+  var room=vh-box.top-pad;
+  if(box.height>room){
+    dd.style.maxHeight=Math.max(120,room)+"px";
+    dd.style.overflowY="auto";
+  }
+  var after=dd.getBoundingClientRect();
+  if(after.right>vw-pad){
+    dd.style.left=Math.round(Math.min(0,vw-pad-after.right))+"px";
+  }
+}
+
 function closeMenus(){
   var dds=document.querySelectorAll(".menu-dropdown");
-  for(var i=0;i<dds.length;i++)dds[i].style.display="";
+  for(var i=0;i<dds.length;i++){
+    dds[i].style.display="";
+    dds[i].style.left="";dds[i].style.top="";
+    dds[i].style.maxHeight="";dds[i].style.overflowY="";
+  }
+  var open=document.querySelectorAll("#menubar .menu-item.open");
+  for(var j=0;j<open.length;j++)open[j].classList.remove("open");
+  selectEntry(null);
+  menuOpen=null;
+}
+
+function selectEntry(e){
+  if(menuSel&&menuSel!==e)menuSel.classList.remove("sel");
+  menuSel=e||null;
+  if(menuSel)menuSel.classList.add("sel");
+}
+
+/** The entries of a dropdown that can actually be moved onto. */
+function menuEntriesOf(dd){
+  var out=[];
+  if(!dd)return out;
+  var kids=dd.children;
+  for(var i=0;i<kids.length;i++){
+    if(kids[i].classList&&kids[i].classList.contains("menu-entry")&&
+       !kids[i].classList.contains("disabled"))out.push(kids[i]);
+  }
+  return out;
+}
+
+/** The dropdown the highlight is currently inside. */
+function activeDropdown(){
+  if(menuSel&&menuSel.parentNode)return menuSel.parentNode;
+  return menuOpen?menuOpen.querySelector(".menu-dropdown"):null;
+}
+
+/**
+ * Keyboard in an open menu.
+ *
+ * Captured, so the editor's own shortcut handler never sees these while a
+ * menu is up — and only while one is up, so nothing here costs the editor a
+ * key binding.
+ */
+function menuKey(ev){
+  if(!menuOpen)return;
+  var k=ev.key;
+  if(["Escape","ArrowDown","ArrowUp","ArrowLeft","ArrowRight","Enter","Home","End"].indexOf(k)<0)return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  if(k==="Escape"){
+    /* Out of the innermost flyout first, then out of the menu — and keyed off
+       which flyouts are OPEN rather than off where the highlight happens to
+       be, because hovering a submenu's parent opens the flyout while leaving
+       the highlight on the parent. */
+    var open=menuOpen.querySelectorAll(".menu-dropdown.sub");
+    var deepest=null,depth=-1;
+    for(var i=0;i<open.length;i++){
+      if(open[i].style.display!=="block")continue;
+      var d=0,n=open[i];
+      while(n&&n!==menuOpen){d++;n=n.parentNode;}
+      if(d>depth){depth=d;deepest=open[i];}
+    }
+    if(deepest){
+      var owner=deepest.parentNode;
+      hideDropdown(deepest);
+      selectEntry(owner&&owner.classList.contains("menu-entry")?owner:null);
+      return;
+    }
+    closeMenus();
+    return;
+  }
+  var dd=activeDropdown();
+  var list=menuEntriesOf(dd);
+  if(!list.length)return;
+  var at=list.indexOf(menuSel);
+  if(k==="ArrowDown"){selectEntry(list[(at+1+list.length)%list.length]);scrollEntryIntoView();return;}
+  if(k==="ArrowUp"){selectEntry(list[(at-1+list.length)%list.length]);scrollEntryIntoView();return;}
+  if(k==="Home"){selectEntry(list[0]);scrollEntryIntoView();return;}
+  if(k==="End"){selectEntry(list[list.length-1]);scrollEntryIntoView();return;}
+  if(k==="ArrowRight"){
+    if(menuSel&&menuSel.classList.contains("has-sub")){
+      openSubmenu(menuSel);
+      var first=menuEntriesOf(menuSel.querySelector(":scope > .menu-dropdown"))[0];
+      if(first)selectEntry(first);
+      return;
+    }
+    stepTopLevel(1);
+    return;
+  }
+  if(k==="ArrowLeft"){
+    if(menuSel&&menuSel.parentNode&&menuSel.parentNode.classList.contains("sub")){
+      var up=menuSel.parentNode.parentNode;
+      hideDropdown(menuSel.parentNode);
+      selectEntry(up);
+      return;
+    }
+    stepTopLevel(-1);
+    return;
+  }
+  if(k==="Enter"&&menuSel){
+    if(menuSel.classList.contains("has-sub")){
+      openSubmenu(menuSel);
+      var f=menuEntriesOf(menuSel.querySelector(":scope > .menu-dropdown"))[0];
+      if(f)selectEntry(f);
+      return;
+    }
+    menuSel.click();
+  }
+}
+
+/** Left/right along the bar, the way a menu bar has always worked. */
+function stepTopLevel(dir){
+  var bar=document.getElementById("menubar");
+  if(!bar||!menuOpen)return;
+  var tops=[];
+  var kids=bar.children;
+  for(var i=0;i<kids.length;i++){
+    if(kids[i].classList.contains("menu-item")&&kids[i].querySelector(".menu-dropdown"))tops.push(kids[i]);
+  }
+  var at=tops.indexOf(menuOpen);
+  if(at<0)return;
+  var nextMi=tops[(at+dir+tops.length)%tops.length];
+  closeMenus();
+  openMenu(nextMi);
+  var first=menuEntriesOf(nextMi.querySelector(".menu-dropdown"))[0];
+  if(first)selectEntry(first);
+}
+
+/** Keep the highlight visible in a menu that has had to scroll. */
+function scrollEntryIntoView(){
+  if(!menuSel||!menuSel.scrollIntoView)return;
+  var dd=menuSel.parentNode;
+  if(!dd||dd.scrollHeight<=dd.clientHeight+1)return;
+  var e=menuSel.getBoundingClientRect(),b=dd.getBoundingClientRect();
+  if(e.top<b.top)dd.scrollTop+=e.top-b.top-2;
+  else if(e.bottom>b.bottom)dd.scrollTop+=e.bottom-b.bottom+2;
 }
 
 // === Toolbar ===
@@ -13438,6 +13837,11 @@ function doActionInner(a){
   case "winHistory": if(workspace())workspace().toggle("history");break;
   case "winExplorer":if(workspace())workspace().toggle("explorer");break;
   case "winBehaviors":if(workspace())workspace().toggle("behaviors");break;
+  /* The Motion Editor and the Character panel existed with no way to open
+     them from the menus at all — only by dragging a tab back or by loading a
+     workspace preset that happened to include one. */
+  case "winMotion":if(workspace())workspace().toggle("motion");break;
+  case "winCharacter":if(workspace())workspace().toggle("character");break;
   case "winSwatches":if(workspace())workspace().toggle("swatches");break;
   case "components":
     showComponentsDialog();
@@ -16456,16 +16860,21 @@ function keyChord(e) {
 /** Every command the menus offer, as [action, label, defaultShortcut]. */
 function shortcutCommands() {
   var out = [];
-  menus.forEach(function (m) {
-    (m.items || []).forEach(function (it) {
-      if (!it.action || it.type === "sep") return;
-      out.push({
-        action: it.action,
-        label: m.label + " › " + String(it.label).replace(/\.\.\.$/, ""),
-        dflt: it.shortcut || ""
-      });
+  /* Depth-first, because the menus are a tree: a command inside
+     Modify > Timeline > is still a command the keyboard can reach, and
+     walking only the top level is how half the editor silently lost its
+     shortcuts the moment the menus grew submenus. The label keeps the whole
+     path, so the Shortcuts dialog says where a command lives. */
+  var walk = function (items, trail) {
+    (items || []).forEach(function (it) {
+      if (it.type === "sep") return;
+      var here = trail + " › " + String(it.label).replace(/\.\.\.$/, "");
+      if (it.items) return walk(it.items, here);
+      if (!it.action) return;
+      out.push({ action: it.action, label: here, dflt: it.shortcut || "" });
     });
-  });
+  };
+  menus.forEach(function (m) { walk(m.items, m.label); });
   return out;
 }
 
@@ -31332,6 +31741,10 @@ function init(){
        was no way to reach it except through the stage. */
     enterSymbol: enterSymbol,
     exitSymbol: exitSymbol,
+    /* Which symbols are open for editing, outermost first — the breadcrumb's
+       own state. "Am I inside a symbol?" was only answerable by reading the
+       breadcrumb's text, which is a label, not a seam. */
+    editPath: function(){ return editStack.map(function(c){ return c.name; }); },
     buttonStateName: buttonStateName,
     editingButton: editingButton,
     buttonStateFrame: buttonStateFrame,

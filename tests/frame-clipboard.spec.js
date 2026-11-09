@@ -9,7 +9,7 @@
 // That same bug was live in Convert Frames to Symbol, so it is covered here
 // too.
 import { test, expect } from "@playwright/test";
-import { openEditor, loadDoc } from "./helpers.js";
+import { openEditor, loadDoc, menuActions } from "./helpers.js";
 
 function rect(colour, x) {
   return {
@@ -280,8 +280,7 @@ test("Ctrl+Alt+C/V copy frames, and plain Ctrl+C still copies objects", async ({
 test("Copy/Paste Frames are on the Edit menu and the timeline menu", async ({ page }) => {
   await openEditor(page);
 
-  const edit = await page.evaluate(() =>
-    window._flashyEditor.menus.find((m) => m.label === "Edit").items.map((i) => i.action));
+  const edit = await menuActions(page, "Edit");
   expect(edit).toContain("copyFrames");
   expect(edit).toContain("cutFrames");
   expect(edit).toContain("pasteFrames");

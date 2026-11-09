@@ -17,7 +17,7 @@
 // against whatever the code currently returns, and the export is compared to
 // the editor's own world-space answer.
 import { test, expect } from "@playwright/test";
-import { openEditor, loadDoc, downloadFromAction, runExportedHTML } from "./helpers.js";
+import { openEditor, loadDoc, downloadFromAction, runExportedHTML, menuActions } from "./helpers.js";
 
 /** A plain square symbol, so part geometry is easy to reason about. */
 function squareSymbol(colour) {
@@ -443,8 +443,7 @@ test("a character can be built from scratch through the menus", async ({ page })
   const d = page.locator("#fy-dialog");
 
   // Character ▸ New Character… is on the menu bar, not buried.
-  const menu = await page.evaluate(() =>
-    window._flashyEditor.menus.find((m) => m.label === "Character").items.map((i) => i.action));
+  const menu = await menuActions(page, "Character");
   expect(menu).toContain("newCharacter");
   expect(menu).toContain("addCharacterPart");
   expect(menu).toContain("saveCharacterPose");

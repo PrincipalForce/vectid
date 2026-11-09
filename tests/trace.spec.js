@@ -643,10 +643,17 @@ test("the sprite sheet export rasterises bitmaps and traces alike", async ({ pag
 
 test("the menu offers importing and tracing, and says what to do when nothing is selected", async ({ page }) => {
   await open(page);
+  // Submenus included: Import Image lives under File ▸ Import ▸ now, and the
+  // question this asks is whether the command is on the menu at all.
   const labels = await page.evaluate(() => {
     const out = {};
+    const walk = (items, into) => (items || []).forEach((i) => {
+      if (i.items) return walk(i.items, into);
+      into.push(i.label || "—");
+    });
     window._flashyEditor.menus.forEach((m) => {
-      out[m.label] = m.items.map((i) => i.label || "—");
+      out[m.label] = [];
+      walk(m.items, out[m.label]);
     });
     return out;
   });

@@ -10,7 +10,7 @@
 // of eleven Add Part dialogs is the difference between trying the feature and
 // not.
 import { test, expect } from "@playwright/test";
-import { openEditor, loadDoc } from "./helpers.js";
+import { openEditor, loadDoc, menuActions } from "./helpers.js";
 
 function rect(colour, x, y, w, h) {
   return {
@@ -241,8 +241,7 @@ test("Convert Frames to Symbol is reachable and reports what it did", async ({ p
   await openEditor(page);
   await loadDoc(page, sceneDoc());
 
-  const inModify = await page.evaluate(() =>
-    window._flashyEditor.menus.find((m) => m.label === "Modify").items.map((i) => i.action));
+  const inModify = await menuActions(page, "Modify");
   expect(inModify).toContain("framesToSymbol");
 
   const d = page.locator("#fy-dialog");
@@ -357,8 +356,7 @@ test("New Biped is on the Character menu and refuses a duplicate name", async ({
   await openEditor(page);
   await loadDoc(page, sceneDoc());
 
-  const menu = await page.evaluate(() =>
-    window._flashyEditor.menus.find((m) => m.label === "Character").items.map((i) => i.action));
+  const menu = await menuActions(page, "Character");
   expect(menu).toContain("newBiped");
 
   const d = page.locator("#fy-dialog");

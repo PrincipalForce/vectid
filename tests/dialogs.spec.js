@@ -15,7 +15,7 @@
 // These specs run in Chromium, where prompt() works — so the first one
 // *disables* prompt to prove the editor no longer reaches for it.
 import { test, expect } from "@playwright/test";
-import { openEditor } from "./helpers.js";
+import { openEditor, menuActions } from "./helpers.js";
 
 /** Make any prompt()/confirm() call an immediate, loud failure. */
 async function banPrompt(page) {
@@ -116,8 +116,7 @@ test("the API key dialog saves, reports and removes a key", async ({ page }) => 
   await banPrompt(page);
 
   // Reachable from the menu — there was previously no way to find this at all.
-  const editMenu = await page.evaluate(() =>
-    window._flashyEditor.menus.find((m) => m.label === "Edit").items.map((i) => i.action));
+  const editMenu = await menuActions(page, "Edit");
   expect(editMenu).toContain("prefs");
 
   // And from the panel, which says so instead of looking broken.
